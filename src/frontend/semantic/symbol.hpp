@@ -16,8 +16,6 @@ enum class SymbolKind
     PARAM,
     FUNCTION,
     STRUCT,
-    FIELD,
-    NAMESPACE,
     MODULE,
     TYPE_ALIAS
 };

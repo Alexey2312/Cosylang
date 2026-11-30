@@ -20,6 +20,8 @@ struct DeclarationsCollector
     void collectFunction(Parser::Node* function_node, Scope* parent_scope);
     void collectStructure(Parser::Node* struct_node, Scope* parent_scope);
 
+    void processModule(Parser::Node* module_node, Scope* parent_scope);
+
     Scope* visitScope(Parser::Node* scope_node);
     void collectDeclarations(const Parser::Node* program_node); // fill modules in manager
 

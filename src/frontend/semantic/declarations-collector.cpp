@@ -210,6 +210,25 @@ void DeclarationsCollector::collectStructure(Parser::Node* struct_node, Scope* p
     parent_scope->loadDeclaration(struct_name, symbol);
 }
 
+void DeclarationsCollector::processModule(Parser::Node* module_node, Scope* parent_scope)
+{
+    if (module_node == nullptr || module_node->type != Parser::NodeType::MODULE || parent_scope == nullptr)
+    {
+        return;
+    }
+
+    std::string module_name = "";
+    Scope* module_scope = nullptr;
+
+    if (module_node->first_child->next_sibling && module_node->first_child->next_sibling->type == Parser::NodeType::CODE_BLOCK)
+    {
+        module_scope = visitScope(module_node->first_child->next_sibling);
+    }
+
+    Module* module = arena.alloc<Module>(std::string(module_node->first_child->token->name), module_scope, module_node);
+    manager.loadModule(*module);
+}
+
 Scope* DeclarationsCollector::visitScope(Parser::Node* scope_node)
 {
     if (scope_node == nullptr)
@@ -234,6 +253,18 @@ Scope* DeclarationsCollector::visitScope(Parser::Node* scope_node)
             case Parser::NodeType::FUNC:
             {
                 collectFunction(current_node, scope);
+                break;
+            }
+
+            case Parser::NodeType::STRUCT:
+            {
+                collectStructure(current_node, scope);
+                break;
+            }
+
+            case Parser::NodeType::MODULE:
+            {
+                processModule(current_node, scope);
                 break;
             }
 
